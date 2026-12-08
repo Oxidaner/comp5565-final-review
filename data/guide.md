@@ -1,6 +1,6 @@
 # COMP5565 零基础期末复习讲义（2026/27 Sem 1 权威考纲版）
 
-> **使用说明**：本讲义严格按照授课教师 **Dr. LU Xingye** 期末复习原话（`final review.txt`）与 L1–L8 官方课件、Lab 1–2 实验讲义全新编写。全篇从零基础出发，用大白话讲透底层原理，同时精准保留**英文考试关键词**（闭卷全英文作答必备）。文中所有例题均为**全新原创模拟题**，不含任何历年真题原题，方便你复习完后用历年卷进行真实模考！
+> **使用说明**：本讲义严格按照授课教师 **Dr. LU Xingye** 期末复习原话（`final review.txt`）与 L1–L8 官方课件、Lab 1–2 实验讲义全新编写。全篇从零基础出发，用大白话讲透底层原理，同时精准保留**英文考试关键词**（闭卷全英文作答必备）。每个核心知识点下方均同步内嵌**历年真题例题（🔥 真题演练）**与**原创模拟自测题（自测 Self-test）**，答案默认折叠，学完一节立刻实战检验！
 
 ---
 
@@ -177,6 +177,17 @@ flowchart LR
 > **💡 原创例题 1（PoS 机制理解）**：  
 > *题目*：某验证者 Alice 在 Epoch 6 时对 `(source = Epoch 2, target = Epoch 6)` 进行了 Attestation，随后在 Epoch 7 时又对 `(source = Epoch 3, target = Epoch 5)` 进行了 Attestation。请问 Alice 会受到什么处罚？为什么？  
 > *解答*：Alice 会触发 **Slashing（罚没）**，因为她犯了 **Surround Vote（包围投票）**——她的第一条投票区间 `[2, 6]` 严格包围了第二条投票区间 `[3, 5]`（`2 < 3 < 5 < 6`）。举报她的验证者将获得奖励，Alice 的质押会被扣除初始罚金、每 Epoch 罚金及中途惩罚，并在约 36 天后被强制踢出网络（Exited）。
+
+> **🔥 真题例题 · 2025/26 Q19（12 pts · Dr. LU 亲出：Bitcoin PoW & Ethereum PoS 生命周期）**：  
+> *英文原题*：**(a)** What is the consensus mechanism used in Bitcoin? Briefly describe how it operates to select the next block proposer. [4 pts] **(b)** What is the consensus mechanism used in Ethereum? In detail, describe the lifecycle of a validator in Ethereum from how it enters, validates, and proposes blocks in the Beacon chain. [8 pts]  
+> *中文翻译*：(a) 比特币用什么共识机制？简述如何选出下一个出块者。(b) 以太坊用什么共识机制？详述验证者在信标链中从入场、验证到出块的完整生命周期。  
+> **解答（考场高分英文骨架 + 中文踩分点）**：  
+> - **(a) Bitcoin — Proof of Work (PoW) [4 pts]**：Miners repeatedly hash the block header using **SHA-256** while varying the **Nonce** until `Hash(BlockHeader) < Target` (trial-and-error). The first miner to find a valid nonce proposes the next block, broadcasts it for easy verification, and earns the block reward + fees.  
+> - **(b) Ethereum — Proof of Stake (PoS) on Beacon Chain [8 pts]**：  
+>   1. **Entry (`Unknown → Deposit Queue → Pending → Active`)**：Stake **32 ETH** + **BLS pubkey** to the Deposit Contract → wait in activation queue (e.g., 256 ETH/epoch + ~5 epochs / 32 min).  
+>   2. **Scheduling**：Time split into **Slots (12s)** & **Epochs (32 slots = 6.4 min)**. **RANDAO** ($R_n = r_n \oplus R_{n-1}$, from epoch $N$ for $N+2$) + **Shuffling** randomly assigns active validators to disjoint **Committees (≥128)** and selects 1 **Proposer** per slot (stake-weighted).  
+>   3. **Proposing & Validating**：Proposer bundles mempool txs and broadcasts a block; Committee members verify and broadcast **Attestations** aggregated via **BLS signature aggregation**; **2/3 stake-weighted majority** accepts the block; **Finality** in **2 epochs (~13 min)**; honest validators earn `BaseReward`.  
+>   4. **Exit / Slashing**：Submit voluntary exit (`Exit Queue → Exited`), OR if cheating (**Double Proposal / Double Vote / Surround Vote**), get **slashed** immediately and forced to exit after **~36 days**.
 
 ---
 
@@ -373,6 +384,13 @@ fallback() external payable {
 }
 ```
 
+> **🔥 真题例题 · 2025/26 Q22（3 pts · Dr. LU 亲出：代理合约部署与漏洞升级措施）**：  
+> *英文原题*：In Ethereum, you are about to deploy a smart contract. In case a vulnerability is discovered later and the contract requires an upgrade, describe the measures to be taken when deploying the smart contract and later for upgrading. [3 pts]  
+> *中文翻译*：在以太坊中你即将部署智能合约。为了日后发现漏洞时能升级合约，描述**部署时**和**日后升级时**应采取的措施。  
+> **解答（3 大踩分点）**：  
+> 1. **部署时（When Deploying）**：Adopt the **Proxy Contract Pattern** separating data (Proxy) and logic (Implementation v1). Route calls via Proxy's `fallback()` using **`delegatecall`**, follow **EIP-1967** (or aligned storage layout) to avoid storage collisions, and restrict upgrade permission via admin/multisig/DAO.  
+> 2. **升级时（When Upgrading Later）**：Deploy a patched **Implementation v2** that strictly **preserves v1's storage layout** (only appending new state variables, never overwriting/reordering old slots), then let the authorized admin/DAO **update the Proxy's `implementation` address** from v1 to v2 (same Proxy address, all state data preserved).
+
 ### 3.5 去中心化自治组织（DAO）与协议升级治理
 - **DAO (Decentralized Autonomous Organization)**：不靠单一老板/董事会自上而下管理，而是通过**链上智能合约代码 + 治理代币持有者投票（Token Voting）**实现透明、去中心化治理。
 - **典型案例**：Compound（`COMP` 代币）、MakerDAO（`MKR` 代币，投票调整 DAI 稳定费率等）。
@@ -412,6 +430,12 @@ fallback() external payable {
 - **Ethereum（非许可链）如何防御？** 不依赖真实身份验证，而是用**经济/资源壁垒**（PoW 的算力成本或 PoS 的 32 ETH 质押 + Slashing 惩罚），让伪造大量节点的成本高到不可承受。
 - **Hyperledger Fabric（许可链）如何防御？** 依赖**受控的成员准入（Controlled Membership）、CA 签发的 X.509 数字证书、MSP 身份验证与组织治理**——任何节点无有效证书根本无法入网！
 
+> **🔥 真题例题 · 2025/26 Q17（4 pts · Dr. LU 亲出）& 2023/24 Q18（10 pts）**：  
+> *英文原题*：① Please briefly describe the properties/advantages provided by permissioned blockchain. [4 pts] ② Why does Fabric require X.509 certificates while Ethereum does not? Discuss differences in architecture and security models. [10 pts]  
+> **解答（直接背英文踩分骨架）**：  
+> - **① 许可链 4 大优势（每条 1 分）**：(1) **Better performance & scalability** (no heavy PoW); (2) **Controlled information sharing & privacy** (vetted members, channels); (3) **Deterministic behavior / no forking** (linear blockchain via Raft/BFT); (4) **Avoids greedy behavior** (no native cryptocurrency, block rewards, or gas fees).  
+> - **② Fabric vs Ethereum 安全模型（3 大支柱）**：(1) **Identity**：Fabric is permissioned and binds org/role identity via **X.509 certificates + MSP**; Ethereum is permissionless & pseudonymous (local ECDSA key pair → 160-bit address). (2) **Sybil Resistance & Security Assumption**：Fabric relies on **controlled membership + endorsement policies + legal/reputational accountability**; Ethereum relies on **cryptoeconomic cost** (PoW >51% hash power / PoS >51% stake + **Slashing**). (3) **Execution**：Fabric EOV trusts identified endorsers; Ethereum Order-Execute re-executes deterministically on all nodes.
+
 ---
 
 ### 4.2 Fabric 账本双组件（Ledger = World State + Transaction Log）
@@ -438,6 +462,13 @@ Fabric 的账本由**两部分**紧密配合组成：
    - **Endorsing Peers（Endorsers，背书节点）**：安装并运行 Chaincode，在隔离的 Docker 容器中**模拟执行（Simulate）**交易提案，生成 Read-Write Set 并附上自己的数字签名（不立即修改本地账本！）。注意：并非所有 Peer 都是某个链码的 Endorser，由背书策略决定。
    - **Committing Peers（Committers，提交节点）**：**所有 Peer 都是 Committer**！负责接收 Orderer 广播的有序区块，对块内每笔交易进行**背书策略校验 + MVCC 读写集版本校验**，标记 Valid/Invalid，将区块追加到区块链，并仅将 Valid 交易的 Write Set 更新到 World State。
 3. **Ordering Service Nodes（OSN / Orderers，排序节点）**：组成排序服务，通过共识协议（如 Raft / BFT）为同一通道内的所有交易确立**全局唯一顺序（Total Order / Atomic Broadcast）**，打包成区块分发给通道内所有 Peer。**关键特性**：Orderer 是**无状态（Stateless）**的，**完全不知道应用状态，不执行链码，也不做 MVCC 校验**（但负责通道访问控制和配置交易校验）。
+
+> **🔥 真题例题 · 2025/26 Q16（4 pts · Dr. LU 亲出：Fabric 节点角色与职责）**：  
+> *英文原题*：Please briefly describe the roles that Nodes can take on and their respective responsibilities in Hyperledger Fabric. [4 pts]  
+> **解答（4 分标准配分）**：  
+> 1. **Clients (1 pt)**：Submit transaction proposals to endorsers, collect required endorsements, and broadcast endorsed transactions to the ordering service.  
+> 2. **Peers (2 pts)**：Maintain the ledger & world state — **Endorsers** simulate chaincode and sign RW-sets; **Committers** (all peers) validate endorsement policies & MVCC read versions and commit valid write-sets to world state.  
+> 3. **Ordering Service Nodes / Orderers (1 pt)**：Stateless; establish total order per channel via consensus, batch transactions into blocks, and broadcast to all peers (no chaincode execution or MVCC check).
 
 ---
 
@@ -481,6 +512,13 @@ sequenceDiagram
 5. **Supports non-deterministic execution（容忍非确定性执行）**：即便链码存在非确定性（如时间戳），如果在背书阶段不同背书节点产生了不同 RW-set，客户端/校验阶段会自动发现不匹配并淘汰，不会造成全网分叉。
 6. **Confidentiality of chaincode（链码逻辑保密性）**：链码只需安装并运行在特定的 Endorser 上，其他 Committing Peer 根本不需要安装链码就能校验和记账，有效隐藏商业逻辑。
 
+> **🔥 真题例题 · 2025/26 Q18（13 pts · Dr. LU 亲出）& 2023/24 Q15（4 pts）**：  
+> *英文原题*：**Q18(a)** Describe step-by-step the Flow of Hyperledger Fabric transactions (Execute-Order-Validate Architecture). [10 pts] **(b)** Briefly describe three advantages of EOV compared with Order-Execute. [3 pts] ｜ **Q15**: Why do we say that endorsers "simulate" the chaincode? [4 pts]  
+> **解答（高频满分模板）**：  
+> - **Q18(a) EOV 5 步（每步 2 分）**：① Client sends signed proposal to endorsing peers → ② Endorsers verify identity and **simulate** chaincode on local world state (no ledger update), returning signed **RW-set** → ③ Client checks matching RW-sets & **endorsement policy** (read-only queries stop here) and submits endorsed tx to Ordering Service → ④ Stateless **Orderer** establishes total order via consensus, batches into blocks, and broadcasts to all peers → ⑤ Every **Committer** checks endorsement policy + **MVCC read-set versions**, tags Valid/Invalid, appends entire block to immutable log, and applies **only Valid write-sets** to world state.  
+> - **Q18(b) 3 大优势（每条 1 分）**：① **Concurrent simulation & no re-execution at committers** (high throughput); ② **Supports general-purpose languages & non-deterministic execution** (divergences caught at endorsement); ③ **Chaincode confidentiality** (only installed on endorsers).  
+> - **Q15 为什么叫 "simulate"（4 分）**：Because endorsers run chaincode **without immediately updating the ledger/world state**; they only produce a signed **Read-Write Set**, deferring actual state commitment until after ordering and MVCC validation pass.
+
 ---
 
 ### 4.5 Endorsement Policy（背书策略）语法与安全/性能权衡（大题高频！）
@@ -494,6 +532,12 @@ sequenceDiagram
     1. **可用性/单点故障问题（Availability / SPOF）**：只要 Org1 或 Org2 整体宕机，哪怕 Org3 正常运行，全网交易也会完全卡死；且如果网络只有单台 Orderer，Orderer 也是单点故障！
     2. **公平性/治理与负载不均（Performance bottleneck & Exclusion of Org3）**：Org1 和 Org2 承担全部背书负载，Org3 被排除在信任背书之外且无法防止 Org1+Org2 合谋。
     - **双赢解法**：将策略改为 **`OutOf(2, 'Org1.peer', 'Org2.peer', 'Org3.peer')`**（任意两家背书即可，兼顾高容错、负载均衡与防单方作恶！），同时部署多节点 Raft/BFT 排序集群消除单点故障。
+
+> **🔥 真题例题 · 2023/24 Q14（16+2 pts）& 2024/25 Q17（12 pts：背书策略与恶意单背书节点）**：  
+> *英文原题*：① **2023/24 Q14**：3 orgs (Org1, Org2, Org3, 2 peers each) + Org4 with a **single orderer**. Policy: `AND('Org1.peer', 'Org2.peer')`. Identify 2 performance/security issues, implications, and solutions (+2 bonus if one solution solves both). ② **2024/25 Q17**：Single-endorser policy; malicious endorser outputs correct read-set but **fabricated writes**. Will it enter the blockchain? Can any peer detect it? What prevents it?  
+> **解答（秒懂核心逻辑）**：  
+> - **Q14**：① **Availability/Performance SPOF**：If Org1 or Org2 goes offline, all txs stall even if Org3 is up, and Org1/Org2 bear all load; also Org4's **single orderer** is a critical SPOF. ② **Security/Trust Imbalance**：Org3 is excluded; Org1+Org2 can collude to endorse fake txs or unilaterally censor. **双赢解（+2 Bonus）**：Change policy to **`OutOf(2, 'Org1.peer', 'Org2.peer', 'Org3.peer')`** (fault-tolerant + load-balanced + prevents unilateral fraud/censorship) AND deploy a **multi-node Raft/BFT ordering cluster**.  
+> - **Q17**：**Yes**, it enters the blockchain **and updates the world state as Valid**! **No peer can detect it** during validation because Orderers don't run chaincode and Committers **do NOT re-execute chaincode** (they only verify the valid signature + matching read-set versions). **Prevention**：Use a **multi-org Endorsement Policy** (`AND` / `OutOf(2, ...)`) requiring matching RW-sets from multiple independent organizations!
 
 ---
 
@@ -537,6 +581,25 @@ sequenceDiagram
 > 5. **$T_5$**：在 $W_2$ 上模拟，读集 `(d, v=1)`；当前 $d$ 的版本仍是 `1`（因为 $T_2$ 失败了没改 $d$！）→ **Valid**！更新 $a \to (a, 3, 18)$。
 > - **最终世界状态**：`(a, 3, 18), (b, 2, 25), (c, 2, 35), (d, 1, 40), (e, 1, 99)`。
 
+> **🔥 真题例题 · 2025/26 Q23（11 pts · Dr. LU 亲出：MVCC 版本校验 + 最终世界状态）**：  
+> *英文原题*：World states `(key, version, value)`: $W_1$: `(k1,1,10), (k2,1,2), (k3,1,35), (k4,1,4), (k5,1,51)`；$W_2$: `(k1,2,15), (k2,1,2), (k3,1,35), (k4,2,45), (k5,1,51)`。Current world state is **$W_2$**. Ordered $T_1 \to T_6$:  
+> - $T_1$ on $W_1 \to \text{Write}(k_1,12), \text{Write}(k_5,55)$  
+> - $T_2$ on $W_1 \to \text{Read}(k_3,1), \text{Write}(k_3,32)$  
+> - $T_3$ on $W_1 \to \text{Read}(k_4,1)$  
+> - $T_4$ on $W_2 \to \text{Write}(k_4,48)$  
+> - $T_5$ on $W_2 \to \text{Read}(k_1,2), \text{Read}(k_2,1), \text{Write}(k_2,25)$  
+> - $T_6$ on $W_2 \to \text{Read}(k_4,2), \text{Write}(k_5,60)$  
+> **(a)** Explain whether $T_1$–$T_6$ pass validation [9 pts]. **(b)** Final world state? [2 pts]  
+> **解答（逐笔零跳步验算）**：  
+> - 起点 = $W_2$: `k1(2,15), k2(1,2), k3(1,35), k4(2,45), k5(1,51)`  
+> 1. **$T_1$ → PASS**：空读集必过 → 更新 `k1:(3,12)`, `k5:(2,55)`。  
+> 2. **$T_2$ → PASS**：读 `(k3,1)` == 当前 `k3` 版本 1 → 更新 `k3:(2,32)`。  
+> 3. **$T_3$ → FAIL**：读 `(k4,1)` ≠ 当前 `k4` 版本 2 → 跳过。  
+> 4. **$T_4$ → PASS**：空读集必过 → 更新 `k4:(3,48)`。  
+> 5. **$T_5$ → FAIL**：读 `(k1,2)` ≠ 当前 `k1` 版本 3（刚被 $T_1$ 改过）→ 跳过。  
+> 6. **$T_6$ → FAIL**：读 `(k4,2)` ≠ 当前 `k4` 版本 3（刚被 $T_4$ 改过）→ 跳过。  
+> - **(b) 最终世界状态**：`(k1, 3, 12), (k2, 1, 2), (k3, 2, 32), (k4, 3, 48), (k5, 2, 55)`。
+
 ---
 
 ### 4.7 Channels（通道）与数据隐私隔离（高频简答题！）
@@ -547,6 +610,13 @@ sequenceDiagram
      - 同一个 Peer 可以同时加入多个 Channel，构成 **“网络中的网络（Network of Networks）”**。
   2. **Chaincode 选择性安装（Selective Chaincode Installation）**：链码只安装在特定背书节点上，隐藏业务逻辑。
   3. **Private Data Collections（PDC，私有数据集合 — 补充加分项）**：在同一通道内，若仅需部分组织共享敏感数据，敏感明文通过 Gossip 点对点仅在授权组织间传播，通道账本上只存储数据的**哈希值（Hash）**用于完整性证明。
+
+> **🔥 真题例题 · 2024/25 Q18（6 pts）& 2023/24 Q17（4 pts：数据隐私与隔离）**：  
+> *英文原题*：How can you ensure data privacy and isolation between different parts of the organizations in a Fabric network? [6 pts]  
+> **解答（3 层踩分结构）**：  
+> 1. **Channels (3 pts)**：Separate channels provide isolated ledgers, world states, chaincodes, and access policies; unauthorized orgs cannot view channel data.  
+> 2. **Private Data Collections / PDC (2 pts)**：Within the same channel, share sensitive plaintext peer-to-peer via Gossip among authorized orgs only, while storing only the **hash** on the channel ledger.  
+> 3. **Selective Chaincode Installation & ABAC (1 pt)**：Install chaincode only on designated endorsers to hide business logic, and enforce fine-grained access via certificate attributes (ABAC).
 
 ---
 
@@ -608,6 +678,15 @@ Hyperledger Fabric 中使用 **两类 CA** 签发 **两类证书**：
 
 - **单 CA 托管的安全隐患（2023/24 真题经典思考！）**：如果整个多组织网络偷懒只用 Org1 托管的**单一 eCert CA**，一旦 Org1 的内鬼攻破这台 CA 服务器，他就能**伪造出任意组织（包括 Org1 和 Org2）的合法 Peer eCert 和 Client eCert**，自己给自己生成符合 `AND('Org1.peer', 'Org2.peer')` 策略的假背书签名，从而把**任意伪造交易**写入区块链！**结论**：每个组织必须独立运行并保管自己的 CA！
 
+> **🔥 真题例题 · 2025/26 Q21（16 pts · Dr. LU 亲出：证书与 MSP 全套）& 2023/24 Q16（10 pts：单 CA 攻击）**：  
+> *英文原题*：**Q21(a)** Two types of certificates & issuers? [4 pts] **(b)** How do MSP & certificates contribute to identity management and communication? [6 pts] **(c)** Two types of MSPs? [2 pts] **(d)** Describe the chain of trust. [4 pts] ｜ **Q16**: Single eCert CA hosted by Org1 is compromised by a rogue employee under `AND('Org1.peer','Org2.peer')` — how can they insert any arbitrary transaction? [10 pts]  
+> **解答（直接拿满分 16 + 10 分骨架）**：  
+> - **Q21(a)**：**Enrollment Certificates (`eCerts`)** issued by **Enrollment CA** (identity & tx signing); **TLS Certificates** issued by **TLS CA** (encrypted communication / mutual TLS).  
+> - **Q21(b)**：Certificates bind identity + public key + role (`OU`) + attributes into X.509; **eCerts** sign/authenticate txs & endorsements while **TLS certs** encrypt peer-to-peer traffic. **MSP** defines trusted CAs/orgs, validates certs against **CRLs**, maps roles via **NodeOUs**, and supports **ABAC**.  
+> - **Q21(c)**：**Local MSP** (per node/client, contains private signing key, defines local admin) vs **Channel MSP** (shared in channel config via consensus, no private keys, validates cross-org txs).  
+> - **Q21(d)**：**Root CA → Intermediate CA → End-Entity**; verifier checks signatures bottom-up until reaching a pre-trusted Root CA (plus CRL check).  
+> - **Q16 单 CA 5 步攻击链**：① Steal compromised CA's private key → ② Forge valid **Org1.peer** & **Org2.peer** eCerts → ③ Craft arbitrary Write-Set (with valid/empty Read-Set) & self-endorse using forged Org1+Org2 peer keys → ④ Submit to stateless Orderer → ⑤ Committers verify valid trusted-CA signatures + MVCC versions (no chaincode re-execution!) → fraudulent tx commits as **Valid**!
+
 ### 5.5 供应链区块链案例的批判性分析框架（如何回答案例大题！）
 老师明确表示期末**会有案例分析，但不考背诵 IBM Food Trust 或 Water Exchange**。面对任何企业级 Fabric 溯源案例（如钻石、药品、食品、奢侈品），请用以下 **3 个核心追问 + 消费者视角** 展开满分分析：
 1. **客户体验（Customer Experience）**：终端消费者通常只是扫商品上的 QR 码访问商家提供的 Web/App 页面，界面体验与传统中心化数据库几乎无异，**普通消费者根本无法肉眼分辨数据究竟来自区块链还是商家自己的数据库**。
@@ -616,6 +695,13 @@ Hyperledger Fabric 中使用 **两类 CA** 签发 **两类证书**：
    - ❌ **不能保障的（Garbage In, Garbage Out / Oracle Problem）**：区块链**无法验证上链前源头数据的真实性**，也无法防止物理商品与数字标识脱节（如复制真品二维码贴在假货上，或把真货卖给不在乎溯源的人、把真码贴给假货）。
 3. **信任假设（Trust Assumptions）**：
    - 在私有/联盟许可链（Fabric）中，消费者并不是链上节点，无法直接读链验证；消费者依然必须**信任展示网站/App 的零售商**（没有伪造前端展示），并**信任背书组织与供应链上游节点没有合谋录入虚假信息**。
+
+> **🔥 真题例题 · 2023/24 Q20（15 pts：珠宝公司 Fabric 供应链溯源批判分析）**：  
+> *英文原题*：A jewelry company uses Hyperledger Fabric to track diamonds from mining to retail and claims "consumers will have transparent, tamperproof access". From the **customer's point of view**, how does this differ from a non-blockchain approach? Articulate around **customer experience**, **guarantees**, and **trust assumptions**. [15 pts]  
+> **解答（每维 5 分，戳破营销滤镜！）**：  
+> 1. **Customer Experience (5 pts)**：Virtually identical — customers don't run Fabric nodes; they just scan a QR code on the retailer's website/app and cannot tell whether the backend is Fabric or a normal SQL DB.  
+> 2. **Guarantees (5 pts)**：Fabric ensures **immutability** among consortium orgs *after* data is recorded, but **cannot guarantee input authenticity (Garbage In, Garbage Out)** nor prevent **physical-to-digital swap/copy attacks** (copying QR codes or putting real QR on fake diamonds).  
+> 3. **Trust Assumptions (5 pts)**：Because Fabric is a private permissioned chain not publicly verifiable by consumers, the customer **still must trust** (a) the retailer's web/app frontend not to fake displayed data, and (b) the consortium organizations not to collude in entering false data.
 
 ---
 

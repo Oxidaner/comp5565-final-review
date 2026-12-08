@@ -320,15 +320,17 @@ function buildExams(root){
 
 /* ---------- Guide page: practice cards + scope pills ---------- */
 function buildGuide(root){
-  // practice examples -> self-test cards
+  // practice & past exam examples -> self-test cards
   $$("blockquote",root).forEach(function(bq){
     var txt=bq.textContent;
-    if(!/原创例题/.test(txt)) return;
+    var isPast=/真题例题/.test(txt);
+    if(!isPast && !/原创例题/.test(txt)) return;
     var html=bq.innerHTML;
     var parts=html.split(/(?=<strong>.*?(?:解答|答案|解析|逐条推导|满分作答)|<em>.*?(?:解答|答案|解析|逐条推导|满分作答))/);
-    var title=(txt.match(/原创例题\s*[\d一二三四五六七八九十]+[^\n：:]*/)||["原创例题"])[0].trim();
-    var card=el("div","practice-card");
-    var head=el("div","practice-head",'<span class="badge badge-green">自测 Self-test</span><span class="t">'+esc(title)+'</span>');
+    var title=(txt.match(/(?:真题例题|原创例题)[^\n：:]*/)||[isPast?"真题例题":"原创例题"])[0].trim();
+    var card=el("div","practice-card"+(isPast?" past-example":""));
+    var badge=isPast?'<span class="badge" style="background:#9f1239;color:#fff">🔥 真题演练 Past Exam</span>':'<span class="badge badge-green">自测 Self-test</span>';
+    var head=el("div","practice-head",badge+'<span class="t">'+esc(title)+'</span>');
     var btn=el("button","drawer-toggle",'<span class="lbl">查看解答</span><svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8l5 5 5-5"/></svg>');
     btn.setAttribute("aria-expanded","false"); head.appendChild(btn); card.appendChild(head);
     var q=el("div","practice-q"), a=el("div","practice-a"); a.hidden=true;

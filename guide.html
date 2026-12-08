@@ -19,6 +19,7 @@
     <a href="index.html">总览 Home</a>
     <a href="guide.html" class="active">零基础讲义 Study Guide</a>
     <a href="exams.html">历年真题详解 Past Exams</a>
+    <a href="vocab.html">📱 生词本 Vocab</a>
   </div>
   <div class="nav-right">
     <button class="icon-btn" id="theme-toggle" aria-label="切换主题">
@@ -99,9 +100,24 @@
 | **L7 Hyperledger Fabric 2** | 🔴 核心必考（有删减） | **必考**：PKI、X.509、CA、Chain of Trust、Fabric CA (eCert/TLS CA)、CRL、ABAC、MSP (Local vs Channel MSP)、案例分析方法。<br>**不考**：TCP/IP 与 TLS 协议分层细节；`GetState`/`PutState`/`GetStateByRange` 等 API 细节不考大题；不考背诵 IBM Food Trust / Water Exchange 原案例。 | ⭐⭐⭐⭐⭐ |
 | **L8 Other Considerations** | 🔴 核心必考（有删减） | **必考**：使用**决策树图（Do you need a Blockchain?）**与 **ACT-IAC 13项评估准则**进行案例分析，以及实体防伪痛点。<br>**不考**：Oracle、Reverse Oracle、On-Chain Encryption 等后续设计模式。 | ⭐⭐⭐⭐⭐ |
 
+### 0.3 定心丸总表：全书「必须背牢」vs「完全不用背」
+> 闭卷考试不怕记不住，最怕把脑容量浪费在不考的公式上！下面这张表帮你在开局先吃一颗定心丸：
+
+| 类别 | 具体内容 | 背诵要求 |
+| :--- | :--- | :--- |
+| **✅ 必须背牢（核心送分数字与骨架）** | **ETH 单位与地址**：`1 ETH = 10^18 Wei`、`1 Gwei = 10^9 Wei`；EOA 取 `Keccak256(pk)` 后 **160 位**；`CREATE = hash(sender, nonce)` vs `CREATE2 = hash(0xFF, sender, salt, keccak256(init_code))` | 考前默写一遍即可 |
+| **✅ 必须背牢（PoS 生命周期数字）** | 质押门槛 **32 ETH**；**1 Slot = 12s**；**1 Epoch = 32 Slots = 6.4 min**；**Committee ≥ 128**；通过门槛 **2/3 质押权重**；**Finality = 2 Epochs ≈ 13 min**；RANDAO 异或 $R_n = r_n \oplus R_{n-1}$（用于 $N+2$）；Slashing 3 种违规（Double Proposal / Double Vote / Surround Vote）+ 约 **36 天**退出 | 8 分大题核心词，必须熟背！ |
+| **✅ 必须背牢（Solidity & Proxy）** | `storage` / `memory` / `calldata`；4 种可见性；`receive()` vs `fallback()`；`call` vs `delegatecall` 上下文差异；32 字节 Storage Slot 紧凑打包规则；EIP-1967 防冲突；DAO Quorum | 理解机制 + 会读短代码 |
+| **✅ 必须背牢（Fabric 核弹级骨架）** | 许可链 **4 大优势**；3 类节点（Client / Peer [Endorser+Committer] / Orderer）；**EOV 5 步流程** + **6 大优势**；背书策略 `AND`/`OR`/`OutOf`；**MVCC 4 条铁律**（空读集必过、不支持 Read-Your-Writes、Valid 写集版本号+1、新键版本=1、Invalid 不改状态）；两类 CA & 证书（eCert / TLS）；**Local MSP vs Channel MSP**；Chain of Trust | 占分 >50%，闭卷滚瓜烂熟！ |
+| **✅ 必须背牢（L8 分析框架）** | **Wüst & Gervais 6 问决策树**（6 个问题 + 4 个出口）；**ACT-IAC 13 项准则**（正向加分项 + 3 个负向扣分项 Q4/Q12/Q13 `TPS>3K` + 21–40 分边界） | 亲手画 2 遍决策树，稳拿案例大题！ |
+| **❌ 完全不用背（直接跳过！）** | Gas Fee 数学计算公式、BaseReward 复杂开方算式、Bitcoin UTXO 找零计算、SHA-256/RSA/ECDSA 密码学数学推导、Merkle Path 路径手算、TCP/IP 四层包头与 TLS 握手细节、Chaincode `GetStateByRange` 写法、Oracle/Reverse Oracle/加密模式 | **直接跳过，绝不浪费 1 分钟！** |
+
 ---
 
 ## 模块 1：以太坊架构与共识机制（Lecture 2 · 🔴 核心必考）
+
+> **📋 情报条**：**考频**：★★★★★（每年必考 10–15 分）｜ **题型**：MCQ + 简答 + 8 分 PoS 生命周期大题 ｜ **背诵要求**：背熟 PoW vs PoS 对比与 Beacon Chain 验证者生命周期（**不考 Gas 算术题**）｜ **建议用时**：2 小时  
+> **💡 零基础生活比喻**：把 **Bitcoin** 想象成一台只能记“张三转李四 5 块钱”的**公共流水账本**；把 **Ethereum** 想象成一台**全球共享的自动售货机操作系统（World Computer）**——任何人都能往里面写自动执行的程序（Smart Contract），投币（Gas）就能驱动它按规则干活。而在 PoS 里，**Beacon Chain** 就像“抽签与考勤委员会”，你交 **32 ETH 押金**当保安（Validator），每 12 秒抽一个人站岗出块，其他人投票确认，敢同时站两班岗造假（Slashing）直接扣光押金赶出门！
 
 ### 1.1 以太坊是什么？（World Computer）
 如果说比特币（Bitcoin）是一个**分布式记账本**（只能记录谁给谁转了多少钱，脚本功能极其有限），那么以太坊（Ethereum）就是一台**去中心化的世界计算机（Decentralized World Computer）**：
@@ -238,6 +254,9 @@ flowchart LR
 
 ## 模块 2：Solidity 智能合约编程（Lecture 4.1 · 🔴 除生命周期外全部必考！）
 
+> **📋 情报条**：**考频**：★★★★☆（老师明确除生命周期外全不排除）｜ **题型**：MCQ + 代码阅读简答 ｜ **背诵要求**：无需手写长合约，但必须**看懂关键字、存储位置、`receive/fallback` 和 `call/delegatecall`** ｜ **建议用时**：1.5 小时  
+> **💡 零基础生活比喻**：理解 `storage / memory / calldata` 只需想做菜——**`storage`** 是刻在石头上的菜谱（永久存链上、改一次超贵）；**`memory`** 是厨房里的临时草稿纸（做完菜就扔、能随便改）；**`calldata`** 是顾客递进来的只读点菜单（不能改、最省钱）。理解 `call` vs `delegatecall`——你（A）让管家（B）去邻居家（C）：`call` 是管家去**邻居家厨房**炒菜（改邻居 C 的锅碗瓢盆）；`delegatecall` 是管家**借来邻居的菜谱回你家厨房炒菜**（改的是管家 B 自己家的存储，且灶台认的依然是你 A）！
+
 ### 2.1 基础语法与语义化版本
 - **SPDX 与 Pragma**：
   ```solidity
@@ -364,6 +383,9 @@ function FunctionName([parameters])
 
 ## 模块 3：代理合约与可升级架构（Lecture 5 p.1–29 · 🔴 核心必考）
 
+> **📋 情报条**：**考频**：★★★★☆（2025/26 真题 Q22 亲考）｜ **题型**：MCQ + 简答（部署与升级步骤 / 存储冲突）｜ **背诵要求**：背清 Proxy 数据逻辑分离、Storage Packing 规律、EIP-1967、DAO Quorum ｜ **建议用时**：1 小时  
+> **💡 零基础生活比喻**：**Proxy Pattern** 就像**手机换主板不换手机号**：Proxy 合约是你的手机号 + 通讯录（地址和数据永远不变），逻辑合约是后台 App 版本（v1 有 Bug 就直接把指向切到 v2）。而 **Storage Layout 打包** 就像把行李塞进一个个 **32 字节的固定箱子（Slot）**——小物件（如 1 字节 `bool` + 20 字节 `address` = 21 字节）可以挤在同一个箱子里，塞不下就必须开下一个新箱子！
+
 ### 3.1 为什么需要代理合约（Proxy Contract）？
 - 以太坊智能合约一旦部署，代码**不可篡改（Immutable）**。
   - **优点**：安全透明，用户可确信逻辑不会被随意修改。
@@ -435,6 +457,9 @@ fallback() external payable {
 ---
 
 ## 模块 4：Hyperledger Fabric 核心架构与交易流（Lecture 6 · 🔴 全部必考！历年分值占比 >50%）
+
+> **📋 情报条**：**考频**：★★★★★（**绝对王者，每年 35–50 分！**）｜ **题型**：MCQ + 简答 + EOV 大题 + **MVCC 必考计算大题（11–15 分）** ｜ **背诵要求**：整节一页不删，EOV 5 步 + 6 优势 + MVCC 4 条铁律必须倒背如流！｜ **建议用时**：3 小时  
+> **💡 零基础生活比喻**：把 **EOV（Execute-Order-Validate）** 想象成**抢演唱会门票**：① **Execute**：你先找黄牛/售票员（Endorser）查一下当前余票版本号并开一张“预占单”（RW-Set + 签名），但**还没真正扣票**（所以叫模拟 Simulate）；② **Order**：大家把预占单都交到叫号机（Orderer），叫号机不管里面写的啥，只负责**排先后顺序**（1号、2号、3号…）；③ **Validate**：检票员（Committer）按叫号顺序逐张核对——如果 1 号把票买走了导致余票版本号从 `v1` 变成 `v2`，轮到 2 号时发现他手里的预占单还是基于 `v1` 查的，**版本号对不上（MVCC 冲突），直接判无效作废！**
 
 ### 4.1 为什么需要许可链（Permissioned Blockchain）？
 传统跨机构协作（如银行、监管、审计、物流）中，各家各自记账导致对账缓慢、成本高昂、容易造假。而以太坊/比特币等公链虽然共享账本，但完全公开匿名、性能受限且依赖昂贵的加密货币挖矿。**Hyperledger Fabric** 是由 Linux 基金会维护的开源企业级**许可链（Permissioned Blockchain）**框架：
@@ -599,6 +624,9 @@ sequenceDiagram
 
 ## 模块 5：Hyperledger Fabric 身份管理、PKI 与 MSP（Lecture 7 · 🔴 必考部分）
 
+> **📋 情报条**：**考频**：★★★★★（2025/26 真题 Q21 独占 **16 分**！）｜ **题型**：MCQ + 10–16 分大题 + 供应链案例分析 ｜ **背诵要求**：背熟两类 CA/证书、Local vs Channel MSP、Chain of Trust（**跳过 TCP/IP、TLS 分层、API 细节及旧案例死记**）｜ **建议用时**：2 小时  
+> **💡 零基础生活比喻**：**CA vs MSP** 就像**办身份证 vs 公司门禁名单**——派出所（**CA**）负责核实身份并给你发一张盖了钢印的身份证（**X.509 证书**）；但光有身份证不能随便进写字楼，物业前台手里有一份受信任公司与权限花名册（**MSP**），它决定“只认 A/B 两家公司签发的证件，且带 `Admin` 标签的才能进机房，黑名单 **CRL** 里的直接拦下”！
+
 > ⚠️ **严格遵循老师 `final review.txt`**：**TCP/IP 分层与 TLS 握手协议细节不考**；`GetState`/`PutState`/`GetStateByRange` 等 API 不考大题；不要求死记 IBM Food Trust 或 Water Exchange 的具体细节，但**必须掌握 PKI、CA、证书、MSP 及供应链案例分析框架**！
 
 ### 5.1 PKI 与 X.509 数字证书
@@ -664,6 +692,9 @@ Hyperledger Fabric 中使用 **两类 CA** 签发 **两类证书**：
 ---
 
 ## 模块 6：DApp 适用性分析框架（Lecture 8 · 🔴 必考！使用决策树图 + 13项准则）
+
+> **📋 情报条**：**考频**：★★★★★（`final review.txt` 老师明确点名考“用图和准则做分析”！）｜ **题型**：10–15 分案例论述大题 ｜ **背诵要求**：**闭卷手画 6 问决策树零出错** + 熟记 13 项准则（特别是 3 个扣分项）+ 防伪 2 大漏洞（**跳过 Oracle / Reverse Oracle / 加密**）｜ **建议用时**：1.5 小时  
+> **💡 零基础生活比喻**：别把区块链当“万能神药”！**6 问决策树**就像医生问诊：① 要存病历吗？② 多家医院一起写吗？③ 有没有大家都信的中央卫生局？④ 写入的医院都实名吗？⑤ 彼此完全信任吗？⑥ 需不需要公开给病人查？——只要有一关说明普通数据库就能搞定，直接开处方：**Don't use Blockchain！**
 
 > ⚠️ **严格遵循老师 `final review.txt`**：**必须熟练掌握 Wüst & Gervais 决策树图 + ACT-IAC 13项评估准则做案例分析**！后面的 Oracle、Reverse Oracle、On-Chain Encryption 等设计模式**明确不考**。
 

@@ -342,3 +342,14 @@ footer.site{max-width:1320px;margin:0 auto;padding:26px 24px 60px;border-top:1px
   a{color:#000;text-decoration:underline}
   body{font-size:11pt;line-height:1.5}
 }
+
+/* ---------- Exam Countdown Pill ---------- */
+.countdown-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:.8rem;font-family:'JetBrains Mono',monospace;background:color-mix(in srgb,var(--accent,#9f1239) 10%,var(--card,#fff));color:var(--accent,#9f1239);border:1px solid color-mix(in srgb,var(--accent,#9f1239) 28%,transparent);white-space:nowrap;line-height:1}
+.countdown-pill .cd-lbl{font-family:'Noto Sans SC',sans-serif;font-weight:600;font-size:.76rem;opacity:.9}
+.countdown-pill b{font-weight:700;letter-spacing:.02em}
+.countdown-pill.warn{background:rgba(245,158,11,.14);color:#b45309;border-color:rgba(245,158,11,.4)}
+.countdown-pill.urgent{background:rgba(220,38,38,.14);color:#dc2626;border-color:rgba(220,38,38,.45);animation:cdPulse 1.6s ease-in-out infinite}
+[data-theme="dark"] .countdown-pill.warn{color:#fbbf24}
+[data-theme="dark"] .countdown-pill.urgent{color:#f87171}
+@keyframes cdPulse{0%,100%{opacity:1}50%{opacity:.72}}
+@media (max-width:640px){.countdown-pill{padding:4px 8px;font-size:.74rem}.countdown-pill .cd-lbl{display:none}}

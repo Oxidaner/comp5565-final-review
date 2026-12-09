@@ -189,6 +189,33 @@ function initChrome(){
     $$("#toc a").forEach(function(a){a.addEventListener("click",function(){sb.classList.remove("open");if(bd)bd.classList.remove("show");});});
   }
   var tt=$("#theme-toggle"); if(tt) tt.addEventListener("click",window.__toggleTheme);
+  initCountdown();
+}
+
+/* ---------- Live Exam Countdown (2026-12-10 17:00 HKT) ---------- */
+function initCountdown(){
+  var navRight=$(".nav-right"); if(!navRight) return;
+  if($("#exam-countdown")) return;
+  var target=new Date("2026-12-10T17:00:00+08:00").getTime();
+  var pill=el("div","countdown-pill"); pill.id="exam-countdown";
+  pill.title="COMP5565 期末考试时间：12月10日 17:00 (HKT)";
+  navRight.insertBefore(pill, navRight.firstChild);
+  function pad(n){return n<10?"0"+n:""+n;}
+  function tick(){
+    var diff=target-Date.now();
+    if(diff<=0){
+      pill.className="countdown-pill urgent";
+      pill.innerHTML='<span class="cd-ico">🚀</span><span class="cd-lbl">已开考</span><b>加油！</b>';
+      return;
+    }
+    var hrs=Math.floor(diff/3600000);
+    var mins=Math.floor((diff%3600000)/60000);
+    var secs=Math.floor((diff%60000)/1000);
+    pill.className="countdown-pill"+(hrs<2?" urgent":(hrs<6?" warn":""));
+    pill.innerHTML='<span class="cd-ico">⏳</span><span class="cd-lbl">距开考</span><b>'+pad(hrs)+':'+pad(mins)+':'+pad(secs)+'</b>';
+  }
+  tick();
+  setInterval(tick,1000);
 }
 
 /* ---------- Exams page ---------- */
